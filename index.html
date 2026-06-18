@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-row">
+        <div>
+          <h1>Todos</h1>
+          <p class="subtitle">Stay on top of your day</p>
+        </div>
+        <div class="view-tabs" role="tablist">
+          <button type="button" class="view-tab active" data-view="todos" role="tab" aria-selected="true">Todos</button>
+          <button type="button" class="view-tab" data-view="history" role="tab" aria-selected="false">History</button>
+          <button type="button" class="view-tab" data-view="calendar" role="tab" aria-selected="false">Calendar</button>
+          <button type="button" class="view-tab" data-view="focus" role="tab" aria-selected="false">Focus</button>
+        </div>
+      </div>
+    </header>
+
+    <section id="todos-view">
+      <form class="todo-form" id="todo-form">
+        <input
+          type="text"
+          id="todo-input"
+          placeholder="What needs to be done?"
+          autocomplete="off"
+          maxlength="200"
+          required
+        >
+        <button type="submit" aria-label="Add todo">Add</button>
+      </form>
+
+      <div class="filters" role="tablist">
+        <button type="button" class="filter-btn active" data-filter="all">All</button>
+        <button type="button" class="filter-btn" data-filter="active">Active</button>
+        <button type="button" class="filter-btn" data-filter="completed">Done</button>
+      </div>
+
+      <ul class="todo-list" id="todo-list"></ul>
+
+      <footer class="footer" id="footer" hidden>
+        <span id="items-left">0 items left</span>
+        <button type="button" class="clear-btn" id="clear-completed">Clear completed</button>
+      </footer>
+    </section>
+
+    <section id="history-view" hidden>
+      <div class="history-header">
+        <p class="history-desc">Activity log of everything you've done</p>
+        <button type="button" class="clear-btn" id="clear-history">Clear history</button>
+      </div>
+      <ul class="history-list" id="history-list"></ul>
+    </section>
+
+    <section id="calendar-view" hidden>
+      <div class="calendar-header">
+        <button type="button" class="cal-nav-btn" id="cal-prev" aria-label="Previous month">&lsaquo;</button>
+        <h2 class="calendar-month-label" id="cal-month-label">June 2026</h2>
+        <button type="button" class="cal-nav-btn" id="cal-next" aria-label="Next month">&rsaquo;</button>
+      </div>
+      <button type="button" class="cal-today-btn" id="cal-today">Today</button>
+
+      <div class="calendar-weekdays">
+        <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+      </div>
+      <div class="calendar-grid" id="calendar-grid"></div>
+
+      <div class="cal-day-panel">
+        <h3 class="cal-day-title" id="cal-day-title">Today</h3>
+
+        <form class="cal-day-form" id="cal-day-form">
+          <input
+            type="text"
+            id="cal-day-input"
+            placeholder="Add a todo for this day…"
+            autocomplete="off"
+            maxlength="200"
+          >
+          <button type="submit" aria-label="Add todo for this date">Add</button>
+        </form>
+
+        <p class="cal-section-label">Todos</p>
+        <ul class="todo-list" id="cal-day-todos"></ul>
+
+        <p class="cal-section-label">History</p>
+        <ul class="history-list" id="cal-day-history"></ul>
+      </div>
+    </section>
+
+    <section id="focus-view" hidden>
+      <div class="focus-card">
+        <div class="focus-mode-tabs" role="tablist">
+          <button type="button" class="focus-mode-tab active" data-focus-mode="timer" role="tab">Timer</button>
+          <button type="button" class="focus-mode-tab" data-focus-mode="stopwatch" role="tab">Stopwatch</button>
+        </div>
+
+        <div class="focus-body" id="focus-timer-panel">
+          <div class="focus-ring-wrap">
+            <svg class="focus-ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="focus-ring-track" cx="60" cy="60" r="54"></circle>
+              <circle class="focus-ring-progress" id="timer-ring" cx="60" cy="60" r="54"></circle>
+            </svg>
+            <div class="focus-time" id="timer-display-compact">25:00</div>
+          </div>
+          <p class="focus-label" id="timer-status">Ready to focus</p>
+
+          <div class="timer-presets">
+            <button type="button" class="preset-btn" data-minutes="5">5m</button>
+            <button type="button" class="preset-btn" data-minutes="10">10m</button>
+            <button type="button" class="preset-btn active" data-minutes="25">25m</button>
+            <button type="button" class="preset-btn" data-minutes="45">45m</button>
+          </div>
+
+          <div class="timer-custom">
+            <label>
+              <span>Min</span>
+              <input type="number" id="timer-min" min="0" max="180" value="25">
+            </label>
+            <label>
+              <span>Sec</span>
+              <input type="number" id="timer-sec" min="0" max="59" value="0">
+            </label>
+          </div>
+
+          <div class="focus-controls">
+            <button type="button" class="focus-btn focus-btn-secondary" id="timer-reset">Reset</button>
+            <button type="button" class="focus-btn focus-btn-primary" id="timer-toggle">Start</button>
+            <button type="button" class="focus-btn focus-btn-ghost" id="timer-fullscreen" aria-label="Open fullscreen timer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="focus-body" id="focus-stopwatch-panel" hidden>
+          <div class="focus-ring-wrap focus-ring-wrap--stopwatch">
+            <div class="focus-time focus-time--wide" id="stopwatch-display-compact">00:00.00</div>
+          </div>
+          <p class="focus-label" id="stopwatch-status">Ready</p>
+
+          <ul class="lap-list" id="lap-list-compact"></ul>
+
+          <div class="focus-controls">
+            <button type="button" class="focus-btn focus-btn-secondary" id="stopwatch-reset">Reset</button>
+            <button type="button" class="focus-btn focus-btn-accent" id="stopwatch-lap" disabled>Lap</button>
+            <button type="button" class="focus-btn focus-btn-primary" id="stopwatch-toggle">Start</button>
+            <button type="button" class="focus-btn focus-btn-ghost" id="stopwatch-fullscreen" aria-label="Open fullscreen stopwatch">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="focus-fullscreen" id="focus-fullscreen" hidden>
+    <div class="fs-ambient" aria-hidden="true">
+      <div class="fs-vignette"></div>
+      <div class="fs-glow fs-glow-center"></div>
+      <div class="fs-orb fs-orb-1"></div>
+      <div class="fs-orb fs-orb-2"></div>
+      <div class="fs-orb fs-orb-3"></div>
+      <div class="fs-grain"></div>
+    </div>
+
+    <header class="fs-header">
+      <div class="fs-mode-tabs" role="tablist">
+        <button type="button" class="fs-mode-tab active" data-fs-mode="timer">Timer</button>
+        <button type="button" class="fs-mode-tab" data-fs-mode="stopwatch">Stopwatch</button>
+      </div>
+      <button type="button" class="fs-exit" id="fs-exit" aria-label="Exit fullscreen">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        Exit
+      </button>
+    </header>
+
+    <main class="fs-main">
+      <div class="fs-panel" id="fs-timer-panel">
+        <div class="fs-ring-wrap">
+          <svg class="fs-ring" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="fs-ring-track" cx="100" cy="100" r="92"></circle>
+            <circle class="fs-ring-progress" id="timer-ring-fs" cx="100" cy="100" r="92"></circle>
+          </svg>
+          <div class="fs-time" id="timer-display-fs">25:00</div>
+        </div>
+        <p class="fs-status" id="timer-status-fs">Ready to focus</p>
+
+        <div class="fs-presets">
+          <button type="button" class="fs-preset" data-minutes="5">5 min</button>
+          <button type="button" class="fs-preset" data-minutes="10">10 min</button>
+          <button type="button" class="fs-preset active" data-minutes="25">25 min</button>
+          <button type="button" class="fs-preset" data-minutes="45">45 min</button>
+        </div>
+
+        <div class="fs-custom">
+          <label>
+            <input type="number" id="timer-min-fs" min="0" max="180" value="25">
+            <span>min</span>
+          </label>
+          <span class="fs-colon">:</span>
+          <label>
+            <input type="number" id="timer-sec-fs" min="0" max="59" value="0">
+            <span>sec</span>
+          </label>
+        </div>
+
+        <div class="fs-controls">
+          <button type="button" class="fs-btn fs-btn-ghost" id="timer-reset-fs">Reset</button>
+          <button type="button" class="fs-btn fs-btn-primary" id="timer-toggle-fs">Start</button>
+        </div>
+      </div>
+
+      <div class="fs-panel" id="fs-stopwatch-panel" hidden>
+        <div class="fs-time fs-time--hero" id="stopwatch-display-fs">00:00.00</div>
+        <p class="fs-status" id="stopwatch-status-fs">Ready</p>
+
+        <ul class="fs-laps" id="lap-list-fs"></ul>
+
+        <div class="fs-controls fs-controls--stopwatch">
+          <button type="button" class="fs-btn fs-btn-ghost" id="stopwatch-reset-fs">Reset</button>
+          <button type="button" class="fs-btn fs-btn-accent" id="stopwatch-lap-fs" disabled>Lap</button>
+          <button type="button" class="fs-btn fs-btn-primary" id="stopwatch-toggle-fs">Start</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="calendar.js"></script>
+  <script src="timer.js"></script>
+</body>
+</html>
